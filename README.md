@@ -49,4 +49,4 @@ A chave em `arcade.js` é a chave pública do Supabase. Nunca coloque aqui a cha
 
 ## Créditos
 
-Movimentos de *Réquiem de Vésper* traçados sobre dados de mocap.cs.cmu.edu (Carnegie Mellon University). O dragão e o Homeostase usam three.js, carregado de cdn.jsdelivr.net. Fonte de pixel: Press Start 2P (SIL Open Font License).
+Movimentos de *Réquiem de Vésper* e de *O Último Vento* feitos sobre dados de mocap.cs.cmu.edu (Carnegie Mellon University). O dragão, o Homeostase e *O Último Vento* usam three.js, carregado de cdn.jsdelivr.net. Fonte de pixel: Press Start 2P (SIL Open Font License).

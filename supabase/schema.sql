@@ -221,3 +221,6 @@ begin
   return new;
 end $$;
 create trigger placares_recusa_diario before insert on public.placares for each row execute function interno.recusa_diario();
+
+insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, ordem) values
+ ('o-ultimo-vento', 'O Último Vento', 'Escale um gigante vivo coberto de musgo e desate os nós que prendem o vento do mundo.', 'tempo', 75, 35999, 0) on conflict (id) do nothing;
