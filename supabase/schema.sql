@@ -156,3 +156,68 @@ insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, o
 
 -- 2026-12-26: duelo final do Dragão sobre a guerra (pontuação máxima maior)
 update public.jogos set valor_max = 43000, descricao = 'Pilote um dragão, defenda o castelo em três ondas de cerco e enfrente Morvath em um duelo no céu.' where id = 'dragao-sobre-a-guerra';
+
+-- 2026-12-26: Homeostase, com ranking do dia e progresso maior
+alter table public.jogos drop constraint jogos_placar_check;
+alter table public.jogos add constraint jogos_placar_check check (placar in ('pontos','tempo','diario'));
+alter table public.progressos drop constraint progressos_dados_check;
+alter table public.progressos add constraint progressos_dados_check check (pg_column_size(dados) < 163840);
+
+create table public.placares_diarios (
+  jogo text not null references public.jogos(id) on delete cascade,
+  dia date not null,
+  jogador uuid not null references public.jogadores(id) on delete cascade,
+  valor integer not null,
+  nota text not null check (nota in ('A+','A','B','C','D')),
+  turnos smallint not null check (turnos between 0 and 999),
+  sinais smallint not null check (sinais between 0 and 999),
+  acertos smallint not null check (acertos between 0 and 999),
+  criado_em timestamptz not null default now(),
+  primary key (jogo, dia, jogador)
+);
+create index placares_diarios_ranking on public.placares_diarios (jogo, dia, valor desc);
+create index placares_diarios_jogador on public.placares_diarios (jogador);
+alter table public.placares_diarios enable row level security;
+revoke all on public.placares_diarios from anon, authenticated;
+
+insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, ordem) values
+ ('homeostase', 'Homeostase', 'Comande um esquadrão de médicos dentro do corpo do paciente, em batalhas táticas por turnos.', 'diario', -5000, 5000, 3);
+
+-- Uma tentativa por jogador por dia, só no próprio dia (horário de Brasília)
+create function public.enviar_diario(p_codigo text, p_jogo text, p_dia date, p_valor integer, p_nota text, p_turnos integer, p_sinais integer, p_acertos integer) returns json
+language plpgsql security definer set search_path = '' as $$
+declare v_id uuid := interno.quem(p_codigo); j public.jogos;
+begin
+  if v_id is null then raise exception 'Jogador não encontrado.' using errcode = 'P0001'; end if;
+  select * into j from public.jogos where id = p_jogo and publicado and placar = 'diario';
+  if j.id is null then raise exception 'Jogo não encontrado.' using errcode = 'P0001'; end if;
+  if p_dia is distinct from (now() at time zone 'America/Sao_Paulo')::date then raise exception 'O desafio desse dia já terminou.' using errcode = 'P0001'; end if;
+  if p_valor is null or p_valor < j.valor_min or p_valor > j.valor_max or p_nota is null or p_nota not in ('A+','A','B','C','D')
+     or p_turnos is null or p_turnos not between 0 and 999 or p_sinais is null or p_sinais not between 0 and 999 or p_acertos is null or p_acertos not between 0 and 999 then
+    raise exception 'Resultado fora do possível.' using errcode = 'P0001';
+  end if;
+  insert into public.placares_diarios (jogo, dia, jogador, valor, nota, turnos, sinais, acertos)
+  values (p_jogo, p_dia, v_id, p_valor, p_nota, p_turnos, p_sinais, p_acertos) on conflict do nothing;
+  return json_build_object('novo', found);
+end $$;
+
+create function public.ranking_diario(p_jogo text, p_dia date default null, p_limite integer default 50)
+returns table (posicao bigint, apelido text, valor integer, nota text, turnos smallint, sinais smallint, acertos smallint)
+language sql stable security definer set search_path = '' as $$
+  select row_number() over (order by d.valor desc, d.criado_em), g.apelido, d.valor, d.nota, d.turnos, d.sinais, d.acertos
+  from public.placares_diarios d join public.jogadores g on g.id = d.jogador join public.jogos j on j.id = d.jogo
+  where d.jogo = p_jogo and j.publicado and not g.oculto and d.dia = coalesce(p_dia, (now() at time zone 'America/Sao_Paulo')::date)
+  order by 1 limit least(greatest(coalesce(p_limite, 50), 1), 50);
+$$;
+revoke all on function public.enviar_diario(text,text,date,integer,text,integer,integer,integer), public.ranking_diario(text,date,integer) from public;
+grant execute on function public.enviar_diario(text,text,date,integer,text,integer,integer,integer), public.ranking_diario(text,date,integer) to anon, authenticated;
+
+-- Jogos de placar diario so aceitam enviar_diario
+create function interno.recusa_diario() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if exists (select 1 from public.jogos where id = new.jogo and placar = 'diario') then
+    raise exception 'Este jogo usa o ranking do dia.' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+create trigger placares_recusa_diario before insert on public.placares for each row execute function interno.recusa_diario();

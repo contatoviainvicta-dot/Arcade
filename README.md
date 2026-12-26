@@ -27,6 +27,12 @@ Abra `http://localhost:8000`.
 3. Cadastre o jogo na tabela `jogos`, com o menor e o maior valor possíveis.
 4. Copie um `<article>` em `index.html` e inclua o tipo de placar no objeto `tipo`.
 
+Para um desafio diário, cadastre o jogo com placar `diario` e use as funções `enviar_diario` e `ranking_diario`: vale uma tentativa por jogador por dia, no horário de Brasília.
+
+## Homeostase
+
+O jogo foi escrito para uma conta com e-mail. `jogos/homeostase/nuvem.js` adapta essa parte para o apelido do Arcade. O conteúdo é educativo e não substitui orientação médica.
+
 ## Moderação
 
 No editor SQL do Supabase, esconda um apelido do ranking:
@@ -43,4 +49,4 @@ A chave em `arcade.js` é a chave pública do Supabase. Nunca coloque aqui a cha
 
 ## Créditos
 
-Movimentos de *Réquiem de Vésper* traçados sobre dados de mocap.cs.cmu.edu (Carnegie Mellon University). O dragão usa three.js, carregado de cdn.jsdelivr.net. Fonte de pixel: Press Start 2P (SIL Open Font License).
+Movimentos de *Réquiem de Vésper* traçados sobre dados de mocap.cs.cmu.edu (Carnegie Mellon University). O dragão e o Homeostase usam three.js, carregado de cdn.jsdelivr.net. Fonte de pixel: Press Start 2P (SIL Open Font License).

@@ -5,12 +5,13 @@
   const CHAVE = 'sb_publishable_Nlyb3Ch1-_ZfDhDzdZfwAA_wGRLFA45';
   const ler = (k, d) => { try { return JSON.parse(localStorage[k] || 'null') ?? d; } catch { return d; } };
   const gravar = (k, v) => { try { v == null ? localStorage.removeItem(k) : (localStorage[k] = JSON.stringify(v)); } catch {} };
-  const pedir = async (caminho, corpo) => {
+  const pedir = async (caminho, dados) => {
+    const corpo = dados ? JSON.stringify(dados) : undefined;
     const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
     let r;
     try {
-      r = await fetch(URL_ + '/rest/v1/' + caminho, { method: corpo ? 'POST' : 'GET', signal: c.signal, keepalive: !!corpo,
-        headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined });
+      r = await fetch(URL_ + '/rest/v1/' + caminho, { method: corpo ? 'POST' : 'GET', signal: c.signal, keepalive: !!corpo && corpo.length < 60000,
+        headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: corpo });
     } catch { const e = new Error('Sem conexão com o servidor agora.'); e.rede = true; throw e; } finally { clearTimeout(t); }
     const x = await r.text(); let d = null; try { d = x ? JSON.parse(x) : null; } catch {}
     if (!r.ok) { const e = new Error(d && d.code === 'P0001' ? d.message : 'O servidor não respondeu como esperado.'); e.rede = !(d && d.code === 'P0001'); throw e; }
@@ -28,8 +29,9 @@
   };
   const pendurar = (jogo, valor, tipo) => { const p = ler('arcade-pendentes', {}), a = p[jogo]; if (!a || (tipo === 'tempo' ? valor < a.valor : valor > a.valor)) p[jogo] = { valor, tipo }; gravar('arcade-pendentes', p); };
   const A = {
-    jogador, aviso,
+    jogador, aviso, rpc,
     jogos: () => pedir('jogos?select=id,titulo,descricao,placar,partidas&order=ordem'),
+    rankingDiario: (jogo, n = 5) => rpc('ranking_diario', { p_jogo: jogo, p_limite: n }),
     ranking: (jogo, n = 5) => rpc('ranking', { p_jogo: jogo, p_limite: n }),
     async criar(apelido) { const j = await rpc('criar_jogador', { p_apelido: apelido }); gravar('arcade-jogador', j); await A.enviarPendentes(); return j; },
     async entrar(codigo) { const j = await rpc('entrar', { p_codigo: codigo }); if (!j) throw new Error('Código não encontrado. Confira e tente de novo.'); const v = { apelido: j.apelido, codigo: codigo.trim().toUpperCase() }; gravar('arcade-jogador', v); await A.enviarPendentes(); return v; },
