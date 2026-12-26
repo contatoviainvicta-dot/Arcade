@@ -153,3 +153,6 @@ grant execute on function public.criar_jogador(text), public.entrar(text), publi
 insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, ordem) values
  ('requiem-de-vesper', 'Réquiem de Vésper', 'Explore uma catedral-nave perdida, com chicote, relíquias e dois finais.', 'tempo', 180, 359999, 1),
  ('dragao-sobre-a-guerra', 'Dragão sobre a guerra', 'Pilote um dragão e defenda o castelo em três ondas de cerco.', 'pontos', 1, 36000, 2);
+
+-- 2026-12-26: duelo final do Dragão sobre a guerra (pontuação máxima maior)
+update public.jogos set valor_max = 43000, descricao = 'Pilote um dragão, defenda o castelo em três ondas de cerco e enfrente Morvath em um duelo no céu.' where id = 'dragao-sobre-a-guerra';
