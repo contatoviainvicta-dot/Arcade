@@ -48,7 +48,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}butt
 <script>
 {
 const $=i=>document.getElementById(i);
-if(!window.THREE){$('go').textContent='O 3D não carregou. Recarregue a página.'}else{
+const gl2=()=>{try{return !!document.createElement('canvas').getContext('webgl2')}catch(e){return false}},falha=(b,t)=>{$('go').textContent=b;$('keys').textContent=t};
+if(!window.THREE)falha('O 3D não carregou','Confira a internet e recarregue a página.');else if(!gl2())falha('Sem suporte a 3D aqui','Este navegador não oferece WebGL 2, que o jogo usa. Tente outro navegador ou aparelho, ou ative a aceleração de hardware.');else{
+addEventListener('error',()=>{if($('go').disabled)falha('O jogo não abriu','Algo falhou ao montar a cena 3D. Recarregue a página ou tente outro navegador.')},{once:true});
 const T=THREE,V3=T.Vector3,PI=Math.PI,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),damp=(a,b,k,d)=>mix(a,b,1-Math.exp(-k*d)),col=h=>new T.Color(h);
 const touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- renderizador ---------- */
