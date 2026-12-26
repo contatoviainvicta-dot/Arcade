@@ -1,0 +1,155 @@
+-- Estrutura completa do banco do Arcade
+create table public.jogos (
+  id text primary key check (id ~ '^[a-z0-9-]{2,40}$'),
+  titulo text not null,
+  descricao text not null default '',
+  placar text not null check (placar in ('pontos','tempo')),
+  valor_min integer not null,
+  valor_max integer not null,
+  ordem integer not null default 0,
+  publicado boolean not null default true,
+  partidas bigint not null default 0,
+  criado_em timestamptz not null default now(),
+  check (valor_min < valor_max)
+);
+create table public.jogadores (
+  id uuid primary key default gen_random_uuid(),
+  apelido text not null check (char_length(apelido) between 2 and 16),
+  codigo_hash bytea not null unique,
+  oculto boolean not null default false,
+  criado_em timestamptz not null default now()
+);
+create unique index jogadores_apelido_unico on public.jogadores (lower(apelido));
+create index jogadores_criado_em on public.jogadores (criado_em);
+create table public.placares (
+  jogo text not null references public.jogos(id) on delete cascade,
+  jogador uuid not null references public.jogadores(id) on delete cascade,
+  valor integer not null,
+  envios integer not null default 1,
+  ultimo_envio timestamptz not null default now(),
+  recorde_em timestamptz not null default now(),
+  primary key (jogo, jogador)
+);
+create index placares_ranking on public.placares (jogo, valor);
+create index placares_jogador on public.placares (jogador);
+create table public.progressos (
+  jogo text not null references public.jogos(id) on delete cascade,
+  jogador uuid not null references public.jogadores(id) on delete cascade,
+  dados jsonb not null check (pg_column_size(dados) < 16384),
+  atualizado_em timestamptz not null default now(),
+  primary key (jogo, jogador)
+);
+create index progressos_jogador on public.progressos (jogador);
+
+comment on table public.jogadores is 'Sem e-mail nem dado pessoal. O codigo secreto do jogador fica guardado apenas como hash.';
+
+alter table public.jogos enable row level security;
+alter table public.jogadores enable row level security;
+alter table public.placares enable row level security;
+alter table public.progressos enable row level security;
+
+revoke all on public.jogos, public.jogadores, public.placares, public.progressos from anon, authenticated;
+grant select on public.jogos to anon, authenticated;
+create policy "Jogos publicados sao visiveis" on public.jogos for select to anon, authenticated using (publicado);
+
+-- Funcoes internas ficam fora do schema exposto pela API
+create schema if not exists interno;
+revoke all on schema interno from public, anon, authenticated;
+
+create function interno.quem(p_codigo text) returns uuid
+language sql stable security definer set search_path = '' as $$
+  select id from public.jogadores
+  where codigo_hash = sha256(convert_to(upper(regexp_replace(coalesce(p_codigo,''), '[^0-9A-Za-z]', '', 'g')), 'UTF8'));
+$$;
+revoke all on function interno.quem(text) from public, anon, authenticated;
+
+create function public.criar_jogador(p_apelido text) returns json
+language plpgsql security definer set search_path = '' as $$
+declare v_apelido text := btrim(regexp_replace(coalesce(p_apelido,''), '\s+', ' ', 'g')); v_codigo text;
+begin
+  if v_apelido !~ '^[[:alnum:]][[:alnum:] _.-]{0,14}[[:alnum:]]$' then
+    raise exception 'Use de 2 a 16 letras ou números no apelido.' using errcode = 'P0001';
+  end if;
+  if (select count(*) from public.jogadores where criado_em > now() - interval '1 minute') >= 40 then
+    raise exception 'Muitos cadastros agora. Tente de novo em um minuto.' using errcode = 'P0001';
+  end if;
+  v_codigo := upper(substr(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 1, 12) || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+  begin
+    insert into public.jogadores (apelido, codigo_hash) values (v_apelido, sha256(convert_to(v_codigo, 'UTF8')));
+  exception when unique_violation then
+    raise exception 'Esse apelido já existe. Escolha outro.' using errcode = 'P0001';
+  end;
+  return json_build_object('apelido', v_apelido, 'codigo', regexp_replace(v_codigo, '(.{5})(?=.)', '\1-', 'g'));
+end $$;
+
+create function public.entrar(p_codigo text) returns json
+language sql stable security definer set search_path = '' as $$
+  select json_build_object('apelido', apelido) from public.jogadores where id = interno.quem(p_codigo);
+$$;
+
+create function public.apagar_jogador(p_codigo text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.jogadores where id = interno.quem(p_codigo);
+  return found;
+end $$;
+
+create function public.registrar_partida(p_jogo text) returns void
+language sql security definer set search_path = '' as $$
+  update public.jogos set partidas = partidas + 1 where id = p_jogo and publicado;
+$$;
+
+create function public.enviar_placar(p_codigo text, p_jogo text, p_valor integer) returns json
+language plpgsql security definer set search_path = '' as $$
+declare v_id uuid := interno.quem(p_codigo); j public.jogos; a public.placares; v_novo boolean := false; v_melhor integer;
+begin
+  if v_id is null then raise exception 'Jogador não encontrado.' using errcode = 'P0001'; end if;
+  select * into j from public.jogos where id = p_jogo and publicado;
+  if j.id is null then raise exception 'Jogo não encontrado.' using errcode = 'P0001'; end if;
+  if p_valor is null or p_valor < j.valor_min or p_valor > j.valor_max then raise exception 'Resultado fora do possível.' using errcode = 'P0001'; end if;
+  select * into a from public.placares where jogo = p_jogo and jogador = v_id for update;
+  if a.jogo is null then
+    insert into public.placares (jogo, jogador, valor) values (p_jogo, v_id, p_valor)
+    on conflict (jogo, jogador) do nothing;
+    v_novo := true; v_melhor := p_valor;
+  else
+    if a.ultimo_envio > now() - interval '15 seconds' then raise exception 'Espere alguns segundos para enviar de novo.' using errcode = 'P0001'; end if;
+    v_novo := case when j.placar = 'tempo' then p_valor < a.valor else p_valor > a.valor end;
+    v_melhor := case when v_novo then p_valor else a.valor end;
+    update public.placares set valor = v_melhor, envios = envios + 1, ultimo_envio = now(), recorde_em = case when v_novo then now() else recorde_em end where jogo = p_jogo and jogador = v_id;
+  end if;
+  return json_build_object('recorde', v_novo, 'melhor', v_melhor, 'posicao', (select count(*) + 1 from public.placares p join public.jogadores g on g.id = p.jogador where p.jogo = p_jogo and not g.oculto and p.jogador <> v_id and case when j.placar = 'tempo' then p.valor < v_melhor else p.valor > v_melhor end));
+end $$;
+
+create function public.ranking(p_jogo text, p_limite integer default 10) returns table (posicao bigint, apelido text, valor integer, recorde_em timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select row_number() over (order by case when j.placar = 'tempo' then p.valor else -p.valor end, p.recorde_em), g.apelido, p.valor, p.recorde_em
+  from public.placares p join public.jogadores g on g.id = p.jogador join public.jogos j on j.id = p.jogo
+  where p.jogo = p_jogo and j.publicado and not g.oculto
+  order by 1 limit least(greatest(coalesce(p_limite, 10), 1), 50);
+$$;
+
+create function public.salvar_progresso(p_codigo text, p_jogo text, p_dados jsonb) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_id uuid := interno.quem(p_codigo);
+begin
+  if v_id is null then raise exception 'Jogador não encontrado.' using errcode = 'P0001'; end if;
+  if p_dados is null or p_dados = 'null'::jsonb then
+    delete from public.progressos where jogo = p_jogo and jogador = v_id;
+  else
+    insert into public.progressos (jogo, jogador, dados) values (p_jogo, v_id, p_dados)
+    on conflict (jogo, jogador) do update set dados = excluded.dados, atualizado_em = now();
+  end if;
+end $$;
+
+create function public.ler_progresso(p_codigo text, p_jogo text) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select dados from public.progressos where jogo = p_jogo and jogador = interno.quem(p_codigo);
+$$;
+
+revoke all on function public.criar_jogador(text), public.entrar(text), public.apagar_jogador(text), public.registrar_partida(text), public.enviar_placar(text,text,integer), public.ranking(text,integer), public.salvar_progresso(text,text,jsonb), public.ler_progresso(text,text) from public;
+grant execute on function public.criar_jogador(text), public.entrar(text), public.apagar_jogador(text), public.registrar_partida(text), public.enviar_placar(text,text,integer), public.ranking(text,integer), public.salvar_progresso(text,text,jsonb), public.ler_progresso(text,text) to anon, authenticated;
+
+insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, ordem) values
+ ('requiem-de-vesper', 'Réquiem de Vésper', 'Explore uma catedral-nave perdida, com chicote, relíquias e dois finais.', 'tempo', 180, 359999, 1),
+ ('dragao-sobre-a-guerra', 'Dragão sobre a guerra', 'Pilote um dragão e defenda o castelo em três ondas de cerco.', 'pontos', 1, 36000, 2);
