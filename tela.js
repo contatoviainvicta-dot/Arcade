@@ -6,6 +6,8 @@ let w=0,h=0;const mede=()=>{w=s.offsetWidth||H.clientWidth;h=s.offsetHeight||H.c
 for(const[k,f]of[['innerWidth',()=>w||H.clientWidth],['innerHeight',()=>h||H.clientHeight]])try{Object.defineProperty(window,k,{configurable:true,get:f,set(){}})}catch(e){}
 const muda=()=>{const a=w,b=h;mede();if(a!=w||b!=h)dispatchEvent(new Event('resize'))};
 addEventListener('resize',mede,true);window.ResizeObserver&&new ResizeObserver(muda).observe(s);addEventListener('orientationchange',()=>{for(const t of[80,350,900])setTimeout(muda,t)});
+/* avisa os jogos quais dedos seguem na tela: solta direcional e botões que ficariam presos */
+const avisa=e=>dispatchEvent(new CustomEvent('dedos',{detail:[...e.touches].map(t=>t.target)}));for(const n of['touchstart','touchend','touchcancel'])addEventListener(n,avisa,{passive:true});
 const zoom=()=>V?V.scale:1;let dedos=0,ult=0,ux=0,uy=0,esp=0;
 const para=e=>{if(e.cancelable)e.preventDefault()};
 for(const g of['gesturestart','gesturechange','gestureend'])D.addEventListener(g,e=>{if(zoom()<1.02)para(e)},no);

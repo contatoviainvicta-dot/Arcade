@@ -9532,6 +9532,7 @@ function soltar(e) {
 }
 canvas.addEventListener('pointerup', soltar);
 canvas.addEventListener('pointercancel', soltar);
+addEventListener('dedos', e => { if (!e.detail.length && ponteiros.size) { ponteiros.clear(); pinca = null; inicioToque = null; clearTimeout(timerSegurar); } });
 canvas.addEventListener('wheel', e => { e.preventDefault(); cam.zoomAlvo = THREE.MathUtils.clamp(cam.zoomAlvo * (e.deltaY < 0 ? 1.1 : .9), .6, 2.6); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
