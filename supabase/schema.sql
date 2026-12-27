@@ -238,3 +238,7 @@ update public.jogos set descricao = 'Pilote um dragão com peso e embalo, pouse 
 -- combate em terra: pouso em todo o vale, garras e rabada
 update public.jogos set descricao = 'Pilote um dragão com peso e embalo, pouse no vale para lutar com garras e cauda, acorde sete gigantes de pedra e defenda um castelo que se rompe a cada golpe. No fim, enfrente Morvath em um duelo no céu.' where id = 'dragao-sobre-a-guerra';
 update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, acorde três gigantes de pedra e derrube o Titã do Eclipse com fogo, garras e cauda.' where id = 'dragao-noite';
+
+-- exército vivo: as cinco classes novas somam até 3.540 pontos na fase 1 e 4.855 na fase 2
+update public.jogos set valor_max = 48000, descricao = 'Pilote um dragão com peso e embalo contra um exército que pensa: goblins cercam, orcs avançam em linha e magos se protegem atrás da tropa. Lute no ar ou no chão, defenda o castelo e enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
+update public.jogos set valor_max = 66000, descricao = 'Segunda fase: fuja dos holofotes, enfrente trolls e magos negros, acorde três gigantes de pedra e derrube o Titã do Eclipse com fogo, garras e cauda.' where id = 'dragao-noite';
