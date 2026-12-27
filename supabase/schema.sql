@@ -231,3 +231,6 @@ insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, o
 -- 2026-12-27: descrições do Dragão após a física de voo e o novo Titã
 update public.jogos set descricao = 'Pilote um dragão com voo de peso e embalo, acorde sete gigantes de pedra, defenda o castelo em três ondas de cerco e enfrente Morvath em um duelo no céu.' where id = 'dragao-sobre-a-guerra';
 update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, acorde três gigantes de pedra e derrube o Titã do Eclipse, que agora tem oito golpes.' where id = 'dragao-noite';
+
+-- 2026-12-27: descrição do Dragão com o castelo vivo (colisão, setores, destruição e pouso)
+update public.jogos set descricao = 'Pilote um dragão com peso e embalo, pouse nas torres, acorde sete gigantes de pedra e defenda um castelo que se rompe a cada golpe. No fim, enfrente Morvath em um duelo no céu.' where id = 'dragao-sobre-a-guerra';
