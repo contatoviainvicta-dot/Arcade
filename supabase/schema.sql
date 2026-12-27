@@ -234,3 +234,7 @@ update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, acorde tr
 
 -- 2026-12-27: descrição do Dragão com o castelo vivo (colisão, setores, destruição e pouso)
 update public.jogos set descricao = 'Pilote um dragão com peso e embalo, pouse nas torres, acorde sete gigantes de pedra e defenda um castelo que se rompe a cada golpe. No fim, enfrente Morvath em um duelo no céu.' where id = 'dragao-sobre-a-guerra';
+
+-- combate em terra: pouso em todo o vale, garras e rabada
+update public.jogos set descricao = 'Pilote um dragão com peso e embalo, pouse no vale para lutar com garras e cauda, acorde sete gigantes de pedra e defenda um castelo que se rompe a cada golpe. No fim, enfrente Morvath em um duelo no céu.' where id = 'dragao-sobre-a-guerra';
+update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, acorde três gigantes de pedra e derrube o Titã do Eclipse com fogo, garras e cauda.' where id = 'dragao-noite';
