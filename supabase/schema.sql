@@ -227,3 +227,7 @@ insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, o
 
 insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, ordem) values
  ('dragao-noite', 'Dragão sobre a guerra: a noite do eclipse', 'Segunda fase: fuja dos holofotes, acorde três gigantes de pedra e derrube o Titã do Eclipse.', 'pontos', 1, 60000, 1) on conflict (id) do nothing;
+
+-- 2026-12-27: descrições do Dragão após a física de voo e o novo Titã
+update public.jogos set descricao = 'Pilote um dragão com voo de peso e embalo, acorde sete gigantes de pedra, defenda o castelo em três ondas de cerco e enfrente Morvath em um duelo no céu.' where id = 'dragao-sobre-a-guerra';
+update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, acorde três gigantes de pedra e derrube o Titã do Eclipse, que agora tem oito golpes.' where id = 'dragao-noite';
