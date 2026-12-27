@@ -242,3 +242,7 @@ update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, acorde tr
 -- exército vivo: as cinco classes novas somam até 3.540 pontos na fase 1 e 4.855 na fase 2
 update public.jogos set valor_max = 48000, descricao = 'Pilote um dragão com peso e embalo contra um exército que pensa: goblins cercam, orcs avançam em linha e magos se protegem atrás da tropa. Lute no ar ou no chão, defenda o castelo e enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
 update public.jogos set valor_max = 66000, descricao = 'Segunda fase: fuja dos holofotes, enfrente trolls e magos negros, acorde três gigantes de pedra e derrube o Titã do Eclipse com fogo, garras e cauda.' where id = 'dragao-noite';
+
+-- horda esculpida: goblins no lugar do exército azul (limites de pontos não mudam)
+update public.jogos set descricao = 'Pilote um dragão com peso e embalo contra uma horda que pensa: goblins cercam em massa, orcs investem de escudo, magos se teletransportam e trolls arremessam pedras. Lute no ar ou no chão, defenda o castelo e enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
+update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, enfrente a horda de goblins, orcs, trolls e magos negros, acorde três gigantes de pedra e derrube o Titã do Eclipse com fogo, garras e cauda.' where id = 'dragao-noite';
