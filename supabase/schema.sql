@@ -246,3 +246,7 @@ update public.jogos set valor_max = 66000, descricao = 'Segunda fase: fuja dos h
 -- horda esculpida: goblins no lugar do exército azul (limites de pontos não mudam)
 update public.jogos set descricao = 'Pilote um dragão com peso e embalo contra uma horda que pensa: goblins cercam em massa, orcs investem de escudo, magos se teletransportam e trolls arremessam pedras. Lute no ar ou no chão, defenda o castelo e enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
 update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, enfrente a horda de goblins, orcs, trolls e magos negros, acorde três gigantes de pedra e derrube o Titã do Eclipse com fogo, garras e cauda.' where id = 'dragao-noite';
+
+-- fortaleza estratégica: cinco estruturas, orcs gigantes e trolls colossais
+update public.jogos set descricao = 'Pilote um dragão e proteja o coração de cristal da fortaleza: segure o portão, as muralhas e a torre arcana contra goblins, magos, orcs gigantes e trolls colossais. Lute no ar ou no chão e enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
+update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, defenda o coração da fortaleza contra orcs gigantes e trolls colossais, acorde três gigantes de pedra e derrube o Titã do Eclipse com fogo, garras e cauda.' where id = 'dragao-noite';
