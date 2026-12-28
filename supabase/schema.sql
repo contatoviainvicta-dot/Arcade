@@ -263,3 +263,6 @@ update public.jogos set descricao = 'Pilote um dragão ancestral e proteja o cor
 
 -- Primeiro Selo (visual e narrativa; pontuação igual)
 update public.jogos set descricao = 'Pilote um dragão ancestral e proteja o coração da fortaleza, o Primeiro Selo que mantém presa a Entidade Primordial. Goblins, orcs, magos e trolls atacam sob o sol, cavaleiros alados chegam no crepúsculo e os mortos se levantam no escuro. Se o selo enfraquecer, algo desperta. No fim, enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
+
+-- Comando invasor (inteligência coletiva; pontuação igual)
+update public.jogos set descricao = 'Pilote um dragão ancestral e proteja o coração da fortaleza, o Primeiro Selo que mantém presa a Entidade Primordial. Um exército com comando próprio procura o ponto fraco do castelo, escolta suas torres de cerco e muda de plano conforme você age. A noite traz os mortos. Se o selo enfraquecer, algo desperta. No fim, enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
