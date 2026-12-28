@@ -260,3 +260,6 @@ update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, defenda o
 
 -- bestiário reformulado (só aparência e movimento; pontuação igual)
 update public.jogos set descricao = 'Pilote um dragão ancestral e proteja o coração de cristal da fortaleza ao lado dos cavaleiros do castelo. Goblins, orcs, magos e trolls atacam sob o sol, cavaleiros alados chegam no crepúsculo e os mortos se levantam no escuro. Em partidas raras, um eclipse muda tudo. No fim, enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
+
+-- Primeiro Selo (visual e narrativa; pontuação igual)
+update public.jogos set descricao = 'Pilote um dragão ancestral e proteja o coração da fortaleza, o Primeiro Selo que mantém presa a Entidade Primordial. Goblins, orcs, magos e trolls atacam sob o sol, cavaleiros alados chegam no crepúsculo e os mortos se levantam no escuro. Se o selo enfraquecer, algo desperta. No fim, enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
