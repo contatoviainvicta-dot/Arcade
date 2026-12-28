@@ -269,3 +269,7 @@ update public.jogos set descricao = 'Pilote um dragão ancestral e proteja o cor
 
 -- Legado dos Sete Corações (poder permanente guardado no aparelho; pontuação igual)
 update public.jogos set descricao = 'Pilote um dragão ancestral e proteja o coração da fortaleza, o Primeiro Selo que mantém presa a Entidade Primordial. Vença com ele inteiro e desperte a Chama Ancestral, um poder que fica com você para sempre. Um exército com comando próprio procura o ponto fraco do castelo e muda de plano conforme você age. A noite traz os mortos. No fim, enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
+
+
+-- Fortaleza I em região vulcânica, três guardiões por fase e mapa de Ossara (pontuação igual)
+update public.jogos set descricao = 'Pilote um dragão ancestral ao pé de um vulcão ativo e proteja o coração da fortaleza, o Primeiro Selo que mantém presa a Entidade Primordial. Vença com ele inteiro e desperte a Chama Ancestral, um poder que fica com você para sempre. Três guardiões de pedra lutam ao seu lado em cada fase contra um exército que muda de plano conforme você age. No fim, enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
