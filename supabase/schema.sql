@@ -257,3 +257,6 @@ update public.jogos set descricao = 'Pilote um dragão ancestral de escamas de c
 -- ciclo de dia e noite: criaturas da noite somam até 3.500 pontos e o Arauto do Eclipse, 1.200
 update public.jogos set valor_max = 53000, descricao = 'Pilote um dragão ancestral e proteja o coração de cristal da fortaleza enquanto o dia vira noite: tropas atacam sob o sol, cavaleiros alados chegam no crepúsculo e os mortos se levantam no escuro. Em partidas raras, um eclipse muda tudo. No fim, enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
 update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, defenda o coração da fortaleza contra esqueletos, orcs gigantes e trolls colossais, acorde três gigantes de pedra e derrube o Titã do Eclipse com fogo, garras e cauda.' where id = 'dragao-noite';
+
+-- bestiário reformulado (só aparência e movimento; pontuação igual)
+update public.jogos set descricao = 'Pilote um dragão ancestral e proteja o coração de cristal da fortaleza ao lado dos cavaleiros do castelo. Goblins, orcs, magos e trolls atacam sob o sol, cavaleiros alados chegam no crepúsculo e os mortos se levantam no escuro. Em partidas raras, um eclipse muda tudo. No fim, enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
