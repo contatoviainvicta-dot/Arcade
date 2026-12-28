@@ -253,3 +253,7 @@ update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, defenda o
 
 -- dragão reformulado
 update public.jogos set descricao = 'Pilote um dragão ancestral de escamas de carvão e proteja o coração de cristal da fortaleza: segure o portão, as muralhas e a torre arcana contra goblins, magos, orcs gigantes e trolls colossais. Lute no ar ou no chão e enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
+
+-- ciclo de dia e noite: criaturas da noite somam até 3.500 pontos e o Arauto do Eclipse, 1.200
+update public.jogos set valor_max = 53000, descricao = 'Pilote um dragão ancestral e proteja o coração de cristal da fortaleza enquanto o dia vira noite: tropas atacam sob o sol, cavaleiros alados chegam no crepúsculo e os mortos se levantam no escuro. Em partidas raras, um eclipse muda tudo. No fim, enfrente Morvath no céu.' where id = 'dragao-sobre-a-guerra';
+update public.jogos set descricao = 'Segunda fase: fuja dos holofotes, defenda o coração da fortaleza contra esqueletos, orcs gigantes e trolls colossais, acorde três gigantes de pedra e derrube o Titã do Eclipse com fogo, garras e cauda.' where id = 'dragao-noite';
