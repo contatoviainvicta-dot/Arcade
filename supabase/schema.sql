@@ -283,3 +283,5 @@ insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, o
 -- Fortaleza III: Cidadela da Rocha Eterna (ranking próprio)
 insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, ordem) values
  ('dragao-cidadela', 'Dragão sobre a guerra: Cidadela da Rocha Eterna', 'A terceira fortaleza de Ossara. Defenda uma cidade escavada na parede de um cânion: queime os mineiros que cavam sob a areia, acorde o rinoceronte e o gorila de pedra e derrube o Britador, uma máquina viva que come a muralha. Vença com o Coração inteiro e desperte as Escamas do Colosso.', 'pontos', 1, 57000, 1) on conflict (id) do nothing;
+insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, ordem) values
+ ('dragao-veu', 'Dragão sobre a guerra: Cidadela do Véu', 'A quarta fortaleza de Ossara. Defenda um castelo em ruínas no meio de um lago que não mente: o que não tem reflexo é ilusão. Acorde a raposa, a garça e a salamandra de pedra e encontre o Sem-Reflexo, um inimigo que só a água revela. Vença com o Coração inteiro e desperte a Visão do Véu.', 'pontos', 1, 57000, 1) on conflict (id) do nothing;
