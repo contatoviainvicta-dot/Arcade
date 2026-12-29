@@ -278,3 +278,8 @@ update public.jogos set descricao = 'Pilote um dragão ancestral ao pé de um vu
 -- Fortaleza II: Bastião da Tempestade (ranking próprio)
 insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, ordem) values
  ('dragao-bastiao', 'Dragão sobre a guerra: Bastião da Tempestade', 'A segunda fortaleza de Ossara. Defenda um castelo acima das nuvens, no meio da tempestade: suba nas correntes de ar, exploda os balões de cerco, deixe os anéis guiarem o relâmpago e enfrente Serra-Céu, a ave que rouba os raios. Vença com o Coração inteiro e desperte as Asas da Tempestade.', 'pontos', 1, 57000, 1) on conflict (id) do nothing;
+
+
+-- Fortaleza III: Cidadela da Rocha Eterna (ranking próprio)
+insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, ordem) values
+ ('dragao-cidadela', 'Dragão sobre a guerra: Cidadela da Rocha Eterna', 'A terceira fortaleza de Ossara. Defenda uma cidade escavada na parede de um cânion: queime os mineiros que cavam sob a areia, acorde o rinoceronte e o gorila de pedra e derrube o Britador, uma máquina viva que come a muralha. Vença com o Coração inteiro e desperte as Escamas do Colosso.', 'pontos', 1, 57000, 1) on conflict (id) do nothing;
