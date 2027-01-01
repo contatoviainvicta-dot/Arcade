@@ -2078,6 +2078,50 @@ const sg=new T.IcosahedronGeometry(1,LE?0:1);{const q=sg.attributes.position;for
 const nP=LE?130:300,M=new T.Matrix4(),E=new T.Euler(),q_=new T.Quaternion(),P=new V3(),S=new V3();for(let i=0;i<nP*2&&B_.length<nP;i++){const z=-440+880*hs(i,61),gr=hs(i,7)>.90,u=(hs(i,23)+hs(i,31)-1)*19,x=rioX(z)+u;if(Math.hypot(x,z-20)>446||!livre(x,z))continue;const s=gr?1.5+1.9*hs(i,5):.35+.95*hs(i,5)**2;B_.push([x,s*.14,z,s,hs(i,11)*6.3,(hs(i,13)-.5)*.5])}
 const im=new T.InstancedMesh(sg,mt('vec4 b=texture2D(nT,w.xz*.11+oc),c=texture2D(nT,vec2(w.y*.3+oc,b.r*.2));vec3 k=mix(mix(vec3(.24,.13,.08),vec3(.50,.35,.24),oc),vec3(.31,.29,.28),step(.78,oc))*(.65+.7*b.b);k=mix(k,k*.45,smoothstep(.35,.0,w.y));n=normalize(n+(vec3(b.r,b.b,b.g)-.46)*.45);vec3 x=k*luz(n,V,sun,smoothstep(-.3,1.,w.y+.25)*.7+.3);',1),B_.length);B_.forEach(([x,y,z,s,a,b],i)=>im.setMatrixAt(i,M.compose(P.set(x,y,z),q_.setFromEuler(E.set(b,a,b*.7)),S.setScalar(s))));im.frustumCulled=false;G.add(im);
 if(falhas.length)console.warn('chão da rocha: trechos não encontrados',falhas);return{G,pedras:B_.length}})();
+/* ferramentas de chão: células de Voronoi que se repetem sem emenda, material simples de pedra e busca do chão do vale */
+const CHAOF=!GEO?null:(()=>{const CEL=`vec2 H(vec2 p,float n){p=mod(p,n);return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+vec4 W(vec2 p,float n){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;vec2 r=vec2(0.),g=vec2(0.),d=vec2(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),h=H(i+o,n),q=o+.12+.76*h-f;float l=dot(q,q);if(l<a){a=l;r=q;g=o;d=h;}}for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 o=g+vec2(float(x),float(y)),q=o+.12+.76*H(i+o,n)-f;if(dot(q-r,q-r)>.0001)b=min(b,dot(.5*(q+r),normalize(q-r)));}return vec4(sqrt(a),b,fract(d.x*17.3+d.y*5.1),fract(d.x*7.7+d.y*13.9));}`;
+const chao=(marca,nome)=>{let ch=null;const falhas=[];scene.traverse(m=>{const t=m.material;if(!ch&&t&&t.fragmentShader&&t.fragmentShader.includes('float rx=-262.')&&t.fragmentShader.includes(marca))ch=t});if(!ch)falhas.push('chão');
+return{ch,falhas,troca(a,b){if(!ch||!ch.fragmentShader.includes(a)){falhas.push(a.slice(0,50));return}ch.fragmentShader=ch.fragmentShader.replace(a,()=>b)},trecho(a,b){const f=ch?ch.fragmentShader:'',i=f.indexOf(a),j=f.indexOf(b,i);return i<0||j<0?a:f.slice(i,j+b.length)},fim(){if(ch)ch.needsUpdate=true;if(falhas.length)console.warn('chão '+nome+': trechos não encontrados',falhas)}}};
+const livre=(x,z)=>!RELEVO.some(r=>Math.hypot(r.x-x,r.z-z)<r.r*.9);return{CEL,chao,livre}})();
+/* ---------- CHÃO DO VAZIO: crosta estilhaçada e corrente de poeira de estrelas ----------
+   O chão continua plano e o rio segue a mesma curva. As fendas de combate (fen), as lajes e os poços ficam como estavam. */
+const CHAO_VAZIO=GEO!='vazio'?null:(()=>{const LE=touch,hs=GEOF.hs,C=CHAOF.chao('fen=0.','do vazio');
+/* r = distância até a fenda, g = tom da placa, b = inclinação da placa, a = fenda fina */
+const CRO=bake(512,512,CHAOF.CEL+`void main(){vec4 a=W(v*6.,6.),b=W(v*19.+3.,19.);gl_FragColor=vec4(clamp(a.y*2.,0.,1.),a.z,a.w,clamp(b.y*2.4,0.,1.));}`,1);
+if(C.ch){C.ch.uniforms.cR={value:CRO};
+C.troca('void main(){vec3 e=w-cameraPosition;','uniform sampler2D cR;\nvoid main(){vec3 e=w-cameraPosition;');
+C.troca('float jn=smoothstep(.022,.003,abs(v2.g-.5));pd*=1.-.55*jn*fi;pd=mix(pd,vec3(.055,.045,.075),smoothstep(.56,.70,v2.r)*.55);',
+`float per=smoothstep(360.,70.,D);crA=texture2D(cR,w.xz*.0135+(b.rg-.5)*.011+(a.rg-.5)*.05);float crf=${LE?'1.':'texture2D(cR,w.xz*.031+.37).a'};
+crB=.040+.34*smoothstep(50.,20.,rd0+b.g*6.)+.22*smoothstep(395.,475.,length(w.xz-vec2(0.,20.)));crB*=1.-est*.75;
+float mz=b.g*.45+c4.g*.55,pol=smoothstep(.66,.74,crA.g);pd=mix(vec3(.082,.067,.108),vec3(.245,.206,.300),crA.g*.72+(mz-.5)*.75)*(.72+.5*v3.b);pd=mix(pd,vec3(.045,.040,.070)*(.8+.5*b.b),pol);
+pd*=1.-.45*smoothstep(.16,.02,crf)*per*(1.-pol);pd*=mix(1.,.45,smoothstep(.11,.0,crA.r-crB));pd+=vec3(.15,.11,.20)*smoothstep(.07,.02,abs(crA.r-crB-.07-.05*b.g))*per*.34*smoothstep(.40,.56,b.b);
+crP=pol*per*smoothstep(0.,.06,crA.r-crB);s=s*mix(.50,.18,pol)*per+(crA.b-.5)*.55*fi+(crA.g-.5)*.18*fi;`);
+C.troca('float fen=0.;','float fen=0.,crB=0.,crP=0.;vec4 crA=vec4(0.);');
+C.troca('al*=mix(1.,.55,marg);','al*=mix(1.,.80,marg);');
+/* placas polidas espelham o céu partido */
+C.troca('c+=vec3(2.3,.24,.62)*fen*','c=mix(c,rf,clamp(F*1.35+.13,0.,.75)*crP*(1.-sh*dr.w*.6));c+=vec3(2.3,.24,.62)*fen*');
+/* o nada entre as placas: some longe, alarga perto do rio e da beira do mundo */
+C.troca('fu=max(smoothstep(li,li+.012,bu),agua);',`vz=smoothstep(crB,crB-.030,crA.r)*mix(.0,1.,smoothstep(520.,160.,D)),fu=max(smoothstep(li,li+.012,bu),max(agua,vz*.92));`);
+C.troca('c=mix(c,ce,fu);',`ce*=mix(1.,.62,(1.-agua)*vz);if(agua>.004){vec2 dv=e.xz/max(-e.y,.14)*4.;vec2 wv=w.xz+dv;float rw=abs(wv.x+262.-34.*sin(wv.y*.012)-14.*sin(wv.y*.031))+(b.r-.5)*12.,uP=clamp((18.-rd0)/max(rw-rd0,.01),0.,1.),pa=agua*step(18.,rw);
+/* corrente: véus de poeira que correm pelo meio do corte, mais claros no miolo */
+float mi=smoothstep(17.,1.,abs(rd0+(b.g-.5)*5.)),zz=w.z+t*9.;vec2 qv=vec2(w.x-rx,zz);vec4 k1=texture2D(nT,vec2(qv.x*.030+.05*sin(zz*.05),zz*.0052)),k2=texture2D(nT,vec2(qv.x*.085-t*.004,(zz+t*7.)*.0135));float po_=smoothstep(.38,.84,k1.g*.60+k2.b*.52)*mi,ve_=pow(po_,2.4)*mix(.55,1.,smoothstep(20.,160.,D));
+ce*=1.-.55*mi*agua;ce+=(vec3(.34,.20,.95)*po_+vec3(.50,.85,1.55)*ve_+vec3(1.3,.35,.85)*po_*(1.-po_)*.75)*agua;
+vec2 gs=vec2(qv.x*.42,(w.z+t*(13.+6.*k1.r))*.20),is=floor(gs),fs=fract(gs)-.5;float hs_=fract(sin(dot(is,vec2(41.3,289.1)))*43758.5);ce+=vec3(1.9,1.8,2.2)*step(.80,hs_)*exp(-dot(fs*vec2(1.,1.9),fs*vec2(1.,1.9))*46.)*mi*agua*smoothstep(330.,40.,D);
+/* parede do corte: quatro metros de crosta, acesa por baixo */
+vec4 pn=texture2D(nT,vec2(wv.y*.11,uP*.10));float fx=floor(uP*4.+pn.g*2.2);vec3 pr=mix(vec3(.105,.084,.135),vec3(.040,.030,.060),smoothstep(0.,.7,uP))*(.45+1.1*pn.b)*(.70+.6*fract(fx*.37))+vec3(.55,.09,.38)*pow(uP,3.5)*.55;ce=mix(ce,pr,pa);}
+c=mix(c,ce,fu);`);
+C.troca('smoothstep(3.6,.4,abs(rd0-18.))','.85*smoothstep(1.5,.1,abs(rd0-18.))+.30*smoothstep(.035,.0,abs(crA.r-crB))*smoothstep(50.,24.,rd0)*(1.-agua)+.16*smoothstep(.03,.0,abs(crA.r-crB))*smoothstep(.52,.66,v3_)*(1.-agua)');
+C.troca('float bo=(smoothstep(.030,',`float v3_=${LE?'0.':'texture2D(nT,w.xz*.0052+.2).g'},bo=(smoothstep(.030,`);}
+C.fim();
+/* lascas da crosta: caídas na margem, soltas acima dela e levadas pela corrente */
+const G=new T.Group();scene.add(G);const f=[],g=new T.CylinderGeometry(1,.72,.42,LE?5:6,1).toNonIndexed();{const p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),r=Math.hypot(p.getX(i),p.getZ(i)),k=1+.28*Math.sin(a*2+.7)+.16*Math.sin(a*3);if(r>.01){p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k*.8)}p.setY(i,p.getY(i)+(p.getY(i)>0?.06*Math.sin(a*2):-.25*(1-r)))}g.computeVertexNormals()}
+const L=[],nM=LE?54:120,nC=LE?14:30;for(let i=0;i<nM*3&&L.length<nM;i++){const z=-450+900*hs(i,61),l=hs(i,3)<.5?-1:1,d=19.5+13*hs(i,7)**1.6,x=rioX(z)+l*d;if(Math.hypot(x,z-20)>455||!CHAOF.livre(x,z))continue;const ar=hs(i,9)<.34,s=ar?.7+1.3*hs(i,5):1+2.5*hs(i,5)**2;L.push([x,ar?2+6*hs(i,13):s*.10,z,s,hs(i,11)*6.3,ar?(hs(i,15)-.5)*1.6:-l*(.10+.38*hs(i,15)),0,ar?1:0])}
+for(let i=0;i<nC;i++)L.push([(hs(i,71)-.5)*22,-.25+.9*hs(i,72),hs(i,73)*920,.6+1.9*hs(i,74)**2,hs(i,75)*6.3,(hs(i,76)-.5)*.7,0,2]);
+g.setAttribute('k',new T.InstancedBufferAttribute(new Float32Array(L.map(l=>l[7])),1));
+const m=new SM({uniforms:{...uW},vertexShader:`attribute float k;varying vec3 w,N,lo;varying float oc;uniform float t;void main(){vec3 c=instanceMatrix[3].xyz;vec3 p=mat3(instanceMatrix)*position;float s=fract(c.x*.137+c.z*.071);lo=position;oc=s;N=normalize(mat3(instanceMatrix)*normal);if(k>1.5){float z=-440.+mod(c.z-t*(7.+3.*s),880.);c=vec3(-262.+34.*sin(z*.012)+14.*sin(z*.031)+c.x,c.y+.35*sin(t*.8+s*30.),z);p*=smoothstep(440.,405.,abs(z));}else if(k>.5){c.y+=.7*sin(t*.5+s*40.);}w=c+p;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:`varying vec3 w,N,lo;varying float oc;uniform float t;uniform sampler2D nT;uniform vec3 sun,fog;${BRU}${LUZ}void main(){vec3 V=normalize(cameraPosition-w),n=normalize(N);vec4 b=texture2D(nT,lo.xz*.23+oc),q=texture2D(nT,vec2(lo.x+lo.z,lo.y)*.35+oc);vec3 k=mix(vec3(.085,.070,.112),vec3(.235,.195,.285),oc*.6+b.b*.5);k=mix(k,k*(.5+.9*q.g),step(n.y,.6));n=normalize(n+(vec3(b.r,b.b,b.g)-.46)*.35);vec3 x=k*luz(n,V,sun,.9);x+=vec3(1.5,.20,.72)*smoothstep(.02,-.22,lo.y)*(.45+.25*sin(t*1.1+oc*9.));x+=vec3(.55,.40,.95)*pow(1.-max(dot(n,V),0.),3.)*.35;gl_FragColor=vec4(bruma(x,w,fog,sun),1.);}`});
+const im=new T.InstancedMesh(g,m,L.length),M=new T.Matrix4(),q_=new T.Quaternion(),E=new T.Euler();L.forEach(([x,y,z,s,a,b],i)=>im.setMatrixAt(i,M.compose(new V3(x,y,z),q_.setFromEuler(E.set(b*.6,a,b)),new V3(s,s*(.7+.6*hs(i,19)),s))));im.frustumCulled=false;G.add(im);
+return{G,lascas:L.length}})();
 /* ---------- LIMPEZA DO VALE ----------
    As plantas antigas sorteiam o lugar antes de a geografia existir. Aqui, as que caíram dentro de pedra, duna, gelo ou ruína somem.
    Só aparência: nenhum sorteio é gasto e as listas de colisão ficam como estavam. */
