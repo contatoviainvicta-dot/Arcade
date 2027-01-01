@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d14">
+<title>Vitralume: protótipo</title>
+  <script type="module" crossorigin src="./assets/index-ghUM3WHb.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BdQiiwaD.css">
+</head>
+<body>
+<div id="tela"></div>
+<div id="hud" hidden>
+  <div id="vida" role="meter" aria-label="Vida" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <div id="arma"></div>
+  <div id="conta"></div>
+</div>
+<button id="abrir" type="button" hidden aria-label="Abrir painel de treino">Treino</button>
+<section id="painel" hidden aria-label="Painel de treino">
+  <h2>Treino</h2>
+  <div class="grupo" id="modos" role="group" aria-label="Quantidade de alvos">
+    <button type="button" data-modo="calmo">Calmo</button><button type="button" data-modo="cheio">Cheio</button><button type="button" data-modo="carga">1.500 alvos</button>
+  </div>
+  <label><input type="checkbox" id="o-fogo" checked> Fogo</label>
+  <label><input type="checkbox" id="o-vento" checked> Vento</label>
+  <label><input type="checkbox" id="o-som" checked> Som</label>
+  <label><input type="checkbox" id="o-suave"> Reduzir tremor e clarões</label>
+  <dl id="medidas"></dl>
+  <button type="button" id="fechar">Voltar ao jogo</button>
+</section>
+<div id="toque" hidden>
+  <div id="base"><i></i></div>
+  <button type="button" id="b-arma">Arma</button>
+  <button type="button" id="b-esquiva">Esquiva</button>
+</div>
+<section id="inicio">
+  <h1>Vitralume</h1>
+  <p class="sub">Protótipo de movimento e combate</p>
+  <ul id="ajuda"></ul>
+  <button type="button" id="comecar">Soprar Gota</button>
+</section>
+</body>
+</html>
