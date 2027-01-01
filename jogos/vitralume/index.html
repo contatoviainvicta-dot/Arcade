@@ -6,28 +6,39 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0d14">
 <title>Vitralume: protótipo</title>
-  <script type="module" crossorigin src="./assets/index-Dob_As93.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CxLe_dCo.css">
+  <script type="module" crossorigin src="./assets/index-pUwyeYlI.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C82eW442.css">
 </head>
 <body>
 <div id="tela"></div>
 <div id="hud" hidden>
   <div id="vida" role="meter" aria-label="Vida" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <div id="xp" role="meter" aria-label="Experiência" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <div id="nivel"></div>
   <div id="arma"></div>
   <div id="conta"></div>
 </div>
 <div id="noite" hidden><div id="relogio"></div><div id="onda" aria-live="polite"></div></div>
 <div id="anuncio" aria-hidden="true"></div>
+<section id="escolha" hidden role="dialog" aria-modal="true" aria-labelledby="e-titulo">
+  <h2 id="e-titulo"></h2>
+  <div id="opcoes"></div>
+  <p id="e-dica"></p>
+</section>
 <button id="abrir" type="button" hidden>Pausa</button>
 <section id="painel" hidden aria-label="Pausa">
   <h2>Pausa</h2>
   <button type="button" id="recomecar">Recomeçar a noite</button>
+  <ul class="montagem" id="p-montagem" aria-label="Melhorias desta partida"></ul>
   <h3>Campo de treino</h3>
   <div class="grupo" id="modos" role="group" aria-label="Quantidade de alvos">
     <button type="button" data-modo="calmo">Calmo</button><button type="button" data-modo="cheio">Cheio</button><button type="button" data-modo="carga">1.500 alvos</button>
   </div>
-  <label><input type="checkbox" id="o-fogo" checked> Fogo</label>
-  <label><input type="checkbox" id="o-vento" checked> Vento</label>
+  <div id="so-treino">
+    <button type="button" id="ganhar" class="calmo">Ganhar um nível</button>
+    <label><input type="checkbox" id="o-fogo" checked> Fogo</label>
+    <label><input type="checkbox" id="o-vento" checked> Vento</label>
+  </div>
   <label><input type="checkbox" id="o-som" checked> Som</label>
   <label><input type="checkbox" id="o-suave"> Reduzir tremor e clarões</label>
   <dl id="medidas"></dl>
@@ -41,6 +52,7 @@
 <section id="resultado" hidden aria-labelledby="r-titulo">
   <h2 id="r-titulo"></h2>
   <p id="r-motivo"></p>
+  <ul class="montagem" id="r-montagem" aria-label="Melhorias desta partida"></ul>
   <dl id="r-medidas"></dl>
   <div class="acoes"><button type="button" id="r-nova">Soprar de novo</button><button type="button" id="r-treino" class="calmo">Ir para o treino</button></div>
 </section>
