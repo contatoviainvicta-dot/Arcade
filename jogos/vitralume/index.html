@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0d14">
 <title>Vitralume: protótipo</title>
-  <script type="module" crossorigin src="./assets/index-wFwtur5c.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C82eW442.css">
+  <script type="module" crossorigin src="./assets/index-BFw0vqOy.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B5TypknJ.css">
 </head>
 <body>
 <div id="tela"></div>
@@ -16,10 +16,17 @@
   <div id="xp" role="meter" aria-label="Experiência" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <div id="nivel"></div>
   <div id="arma"></div>
+  <ul id="pares" aria-label="Poderes e calor de liga"></ul>
   <div id="conta"></div>
 </div>
 <div id="noite" hidden><div id="relogio"></div><div id="onda" aria-live="polite"></div></div>
 <div id="anuncio" aria-hidden="true"></div>
+<div id="aviso-fusao" hidden role="status"></div>
+<div id="sopro" hidden>
+  <div id="anel"></div>
+  <div id="sopro-opcoes"></div>
+  <p id="sopro-dica"></p>
+</div>
 <section id="escolha" hidden role="dialog" aria-modal="true" aria-labelledby="e-titulo">
   <h2 id="e-titulo"></h2>
   <div id="opcoes"></div>
@@ -36,8 +43,8 @@
   </div>
   <div id="so-treino">
     <button type="button" id="ganhar" class="calmo">Ganhar um nível</button>
-    <label><input type="checkbox" id="o-fogo" checked> Fogo</label>
-    <label><input type="checkbox" id="o-vento" checked> Vento</label>
+    <button type="button" id="aquecer" class="calmo">Aquecer os pares</button>
+    <div class="elementos" id="elementos" role="group" aria-label="Poderes do treino"></div>
   </div>
   <label><input type="checkbox" id="o-som" checked> Som</label>
   <label><input type="checkbox" id="o-suave"> Reduzir tremor e clarões</label>
@@ -47,6 +54,7 @@
 <div id="toque" hidden>
   <div id="base"><i></i></div>
   <button type="button" id="b-arma">Arma</button>
+  <button type="button" id="b-fusao" hidden>Fundir</button>
   <button type="button" id="b-esquiva">Esquiva</button>
 </div>
 <section id="resultado" hidden aria-labelledby="r-titulo">
