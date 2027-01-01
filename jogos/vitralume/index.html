@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0d14">
 <title>Vitralume: protótipo</title>
-  <script type="module" crossorigin src="./assets/index-ghUM3WHb.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BdQiiwaD.css">
+  <script type="module" crossorigin src="./assets/index-Dob_As93.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CxLe_dCo.css">
 </head>
 <body>
 <div id="tela"></div>
@@ -16,9 +16,13 @@
   <div id="arma"></div>
   <div id="conta"></div>
 </div>
-<button id="abrir" type="button" hidden aria-label="Abrir painel de treino">Treino</button>
-<section id="painel" hidden aria-label="Painel de treino">
-  <h2>Treino</h2>
+<div id="noite" hidden><div id="relogio"></div><div id="onda" aria-live="polite"></div></div>
+<div id="anuncio" aria-hidden="true"></div>
+<button id="abrir" type="button" hidden>Pausa</button>
+<section id="painel" hidden aria-label="Pausa">
+  <h2>Pausa</h2>
+  <button type="button" id="recomecar">Recomeçar a noite</button>
+  <h3>Campo de treino</h3>
   <div class="grupo" id="modos" role="group" aria-label="Quantidade de alvos">
     <button type="button" data-modo="calmo">Calmo</button><button type="button" data-modo="cheio">Cheio</button><button type="button" data-modo="carga">1.500 alvos</button>
   </div>
@@ -34,11 +38,17 @@
   <button type="button" id="b-arma">Arma</button>
   <button type="button" id="b-esquiva">Esquiva</button>
 </div>
+<section id="resultado" hidden aria-labelledby="r-titulo">
+  <h2 id="r-titulo"></h2>
+  <p id="r-motivo"></p>
+  <dl id="r-medidas"></dl>
+  <div class="acoes"><button type="button" id="r-nova">Soprar de novo</button><button type="button" id="r-treino" class="calmo">Ir para o treino</button></div>
+</section>
 <section id="inicio">
   <h1>Vitralume</h1>
-  <p class="sub">Protótipo de movimento e combate</p>
+  <p class="sub">Resista dez minutos, até o amanhecer</p>
   <ul id="ajuda"></ul>
-  <button type="button" id="comecar">Soprar Gota</button>
+  <div class="acoes"><button type="button" id="comecar">Começar a noite</button><button type="button" id="treinar" class="calmo">Treinar</button></div>
 </section>
 </body>
 </html>
