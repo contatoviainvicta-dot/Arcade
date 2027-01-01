@@ -2029,6 +2029,55 @@ VALE.forEach(v=>{if(v[1]!='moita')return;const f=[flor,sarca,broto][v[2]];if(f){
 /* capim: o pé verde vira palha queimada */
 let n_=0;scene.traverse(o=>{const q=o.material,a='mix(vec3(.022,.028,.011),A,';if(q&&q.fragmentShader&&q.fragmentShader.includes(a)){q.fragmentShader=q.fragmentShader.replace(a,'mix(vec3(.030,.017,.013),A*vec3(1.25,.74,.72),');q.needsUpdate=true;n_++}});if(!n_)console.warn('flora da chama: trechos não encontrados: capim');
 return{M}})();
+/* ---------- CHÃO DA ROCHA ETERNA: leito de argila rachada e rio quase seco ----------
+   O chão continua plano e o rio segue a mesma curva: muda o material, e o leito antigo fica à mostra em volta de um filete de água. */
+const CHAO_ROCHA=GEO!='rocha'?null:(()=>{const LE=touch,hs=GEOF.hs,falhas=[];
+/* placas: r = distância até a rachadura, g = tom da placa, b = altura do seixo, a = tom do seixo */
+const ARG=bake(512,512,`vec2 H(vec2 p,float n){p=mod(p,n);return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+vec3 W(vec2 p,float n){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,d=0.;vec2 r=vec2(0.),g=vec2(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y)),h=H(i+o,n),q=o+.12+.76*h-f;float l=dot(q,q);if(l<a){a=l;r=q;g=o;d=fract(h.x*17.3+h.y*5.1);}}for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 o=g+vec2(float(x),float(y)),q=o+.12+.76*H(i+o,n)-f;if(dot(q-r,q-r)>.0001)b=min(b,dot(.5*(q+r),normalize(q-r)));}return vec3(sqrt(a),b,d);}
+void main(){vec2 u=v+(vec2(fbm(v*6.,6.),fbm(v*6.+3.7,6.))-.5)*.05;vec3 a=W(u*7.,7.),b=W(v*22.+4.,22.);gl_FragColor=vec4(clamp(a.y*2.,0.,1.),a.z,clamp(1.22-b.x*(1.75+1.1*b.z),0.,1.),b.z);}`,1);
+let ch=null;scene.traverse(m=>{const t=m.material;if(!ch&&t&&t.fragmentShader&&t.fragmentShader.includes('float rx=-262.')&&t.fragmentShader.includes('float ond='))ch=t});
+const troca=(a,b)=>{if(!ch||!ch.fragmentShader.includes(a)){falhas.push(a.slice(0,50));return}ch.fragmentShader=ch.fragmentShader.replace(a,b)};
+if(!ch)falhas.push('chão');else{
+ch.uniforms.aR={value:ARG};
+troca('void main(){','uniform sampler2D aR;\nvoid main(){');
+/* o filete: um canal fino que serpenteia dentro do leito antigo e um braço que se abre e se fecha */
+troca('agua=smoothstep(19.,16.5,rd0),marg=smoothstep(34.,17.,rd0);',`leito=smoothstep(20.5,17.5,rd0),marg=smoothstep(40.,18.,rd0);
+vec4 sx=texture2D(aR,w.xz*.055),pl=texture2D(aR,w.xz*.019+(b.rg-.5)*.022),pf=${LE?'vec4(1.)':'texture2D(aR,w.xz*.043+.31)'};
+float cx=rx+8.*sin(w.z*.043)+3.2*sin(w.z*.117),f0=abs(w.x-cx),f1=abs(w.x-cx-9.5*sin(w.z*.026+1.)),lg=3.7+1.6*sin(w.z*.021+2.),rs=(b.r-.5)*5.+(c4.g-.5)*1.5+sx.b*.9*smoothstep(260.,40.,D),fd=min(f0-lg,f1-lg*.42)+rs,agua=smoothstep(.55,-.25,fd)*leito,umi=smoothstep(7.5,.2,fd)*leito;`);
+troca(ch.fragmentShader.slice(ch.fragmentShader.indexOf('{vec4 v2=texture2D(nT,w.xz*.023+.7)'),ch.fragmentShader.indexOf('al*=mix(1.,.42,marg);')+21),
+`{vec4 v3=texture2D(nT,w.xz*.0065+.2);float seixo=0.,perto=smoothstep(330.,60.,D),arg=max(smoothstep(.43,.53,v3.b+(b.g-.5)*.10),marg*.9)*(1.-est*.85),cas=smoothstep(.54,.64,v3.r+(b.b-.5)*.2)*(1.-arg);
+float fr=max(smoothstep(.13,.03,pl.r+(c4.g-.5)*.05),smoothstep(.15,.03,pf.r)*.62*smoothstep(.10,.22,pl.r)*perto*step(.42,pl.g)),bo=smoothstep(.42,.12,pl.r)*(1.-fr);
+float ond=.5+.5*sin(w.z*.62+w.x*.21+b.r*9.+v3.g*20.);
+vec3 ar=mix(vec3(.270,.155,.078),vec3(.420,.270,.145),b.g*.6+a.g*.5)*(.84+.18*ond*perto);
+vec3 ag_=mix(vec3(.300,.168,.096),vec3(.450,.290,.178),pl.g*.75+(b.b-.5)*.5)*(.90+.20*bo*perto);ag_=mix(ag_,vec3(.56,.44,.31),smoothstep(.58,.74,v3.g+(b.r-.5)*.25)*.5);ag_=mix(ag_,vec3(.060,.030,.022),fr*.90);
+vec3 cs=mix(vec3(.190,.110,.070),vec3(.440,.310,.210),sx.a)*(.34+.78*sx.b);cs=mix(ar*.8,cs,.25+.75*perto);
+vec3 gz=ar;gz=mix(gz,cs,cas*.8);gz=mix(gz,ag_,arg);
+gz=mix(gz,mix(al,vec3(.20,.165,.06),.65),clamp(gr*.42*(1.-arg*.7),0.,1.));gz=mix(gz,vec3(.36,.235,.135)*(.7+.6*b.b),est*.7);
+/* leito: seixos lavados, crosta de sal na linha da cheia, lodo escuro junto da água */
+vec3 lt=mix(mix(vec3(.290,.190,.125),vec3(.540,.420,.310),sx.a),vec3(.380,.345,.320),step(.80,sx.a))*(.62+.50*smoothstep(.05,.6,sx.b));float en=smoothstep(.03,.20,sx.b+(b.g-.5)*.7-.04);seixo=en*perto;lt=mix(vec3(.370,.250,.160)*(.72+.5*b.g)*(1.-.30*smoothstep(.0,.5,en)*(1.-en)*4.*perto),lt,.25+.75*seixo);
+lt*=mix(vec3(1.),vec3(.36,.32,.31),umi);gz=mix(gz,lt,leito);float sal=smoothstep(3.,0.,abs(rd0-21.5))*smoothstep(.40,.60,c4.b*.5+b.b*.5);gz=mix(gz,vec3(.62,.54,.44),sal*.55);
+/* relevo das placas e dos seixos: a borda que olha para o sol clareia, a outra escurece */
+vec4 px=texture2D(aR,w.xz*.019+(b.rg-.5)*.022-sd*.008),qx=${LE?'sx':'texture2D(aR,w.xz*.055-sd*.012)'};s*=mix(.66,.28,max(arg,leito));s+=((min(px.r,.42)-min(pl.r,.42))*.55*arg*(1.-leito)+(qx.b-sx.b)*.34*max(leito*(1.-agua)*seixo,cas*.5)*smoothstep(170.,25.,D))*fi;
+gz*=mix(1.,.62,smoothstep(26.,0.,-(length(w.xz-vec2(0.,20.))-455.)));al=gz;}al*=mix(1.,.80,marg*(1.-leito));`);
+troca('gr=smoothstep(.40,.56,a.r+(b.g-.5)*.22)*(1.-est)*(1.-marg)','gr=smoothstep(.44,.60,a.r+(b.g-.5)*.22)*(1.-est)*(1.-marg)');
+/* água rasa: dá para ver os seixos no fundo; a espuma só aparece na beirada */
+const i0=ch.fragmentShader.indexOf('vec3 ag=mix(vec3(.030,.040,.045)'),i1=ch.fragmentShader.indexOf('c=mix(c,ag*(1.-sh*dr.w*.5),agua);');if(i0<0||i1<0)falhas.push('água');else
+troca(ch.fragmentShader.slice(i0,i1),`float fun=smoothstep(0.,-2.6,fd);vec3 ag=mix(c*vec3(.62,.66,.62),vec3(.030,.052,.050)*(.5+L*.5),fun*.80)+rf*(F*.92+.05);ag+=mbGe*smoothstep(.60,.70,b.b+c4.b*.35)*smoothstep(-.9,.1,fd)*.30;`);
+ch.needsUpdate=true}
+/* barranco: a margem antiga, comida pela cheia, e as pedras que ela deixou */
+const G=new T.Group(),p=[],n=[],k=[],ix=[],B_=[],passo=LE?6:3.5;scene.add(G);
+const cor=(a)=>k.push(a);const livre=(x,z)=>!RELEVO.some(r=>Math.hypot(r.x-x,r.z-z)<r.r*.9);
+for(const l of[-1,1]){let ant=-1;for(let z=-455;z<=455;z+=passo){const x=rioX(z),Q_=Math.floor(z/passo),h=(.35+1.25*hs(Q_,l+4)*(.45+.55*Math.sin(z*.05+l)**2)),d=20.5+3*hs(Q_,l+9)+2*Math.sin(z*.09+l*2);if(Math.hypot(x,z-20)>452||!livre(x+l*d,z)){ant=-1;continue}const i=p.length/3;
+p.push(x+l*(d-1.5),-.15,z,x+l*(d-.2),h*.8,z+passo*.2,x+l*(d+1.5),h,z,x+l*(d+12+3*Math.sin(z*.043+l)+1.5*Math.sin(z*.13)),-.12,z);n.push(-l*.8,.6,0,-l*.75,.65,0,l*.05,1,0,l*.12,1,0);k.push(.30,.62,.95,.80);if(ant>=0)for(let j=0;j<3;j++){const a=ant+j,b=i+j;l>0?ix.push(a,b,a+1,b,b+1,a+1):ix.push(a,a+1,b,b,a+1,b+1)}ant=i}}
+const LZ=`float sb_=sombra(w+vec3(0.,.2,0.),.0012,1.2);`,mt=(frag,inst)=>new SM({side:T.DoubleSide,uniforms:{...uW,aR:{value:ARG}},vertexShader:`varying vec3 w,N;varying float oc;${inst?'':'attribute float ao;'}void main(){vec4 q=${inst?'instanceMatrix*':''}vec4(position,1.);w=q.xyz;oc=${inst?'fract(instanceMatrix[3].x*3.17+instanceMatrix[3].z*1.31)':'ao'};N=normalize(${inst?'mat3(instanceMatrix)*':''}normal);gl_Position=projectionMatrix*viewMatrix*q;}`,fragmentShader:`varying vec3 w,N;varying float oc;uniform sampler2D nT,aR;uniform vec3 sun,fog;${BRU}${LUZ}void main(){vec3 V=normalize(cameraPosition-w),n=normalize(N);${inst?'':'if(n.y<0.)n=-n;'}${frag}gl_FragColor=vec4(bruma(x,w,fog,sun),1.);}`});
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('ao',new T.Float32BufferAttribute(k,1));g.setIndex(ix);
+const bar=new T.Mesh(g,mt(`vec4 b=texture2D(nT,w.xz*.031),c=texture2D(nT,vec2(w.z*.06,w.y*.22)),pl=texture2D(aR,w.xz*.019+(b.rg-.5)*.022);if(n.y>.9&&w.y<.34*smoothstep(.36,.62,b.b*.6+c.b*.4))discard;float gr_=texture2D(nT,w.xz*.13).r,top=smoothstep(.72,.97,n.y),f=smoothstep(.13,.03,pl.r);vec3 k=mix(mix(vec3(.20,.095,.055),vec3(.40,.24,.14),c.g),mix(vec3(.300,.168,.096),vec3(.450,.290,.178),pl.g*.75+(b.b-.5)*.5)*mix(vec3(.86),vec3(.15),f*.9)*(.56+.66*gr_),top);n=normalize(n+(vec3(b.r,b.b,b.g)-.46)*.5);vec3 x=k*luz(n,V,sun,oc*(.7+.5*b.r));`));bar.frustumCulled=false;G.add(bar);
+/* pedras do leito: roladas pela cheia, encostadas nas curvas */
+const sg=new T.IcosahedronGeometry(1,LE?0:1);{const q=sg.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),r=1+.20*Math.sin(x*3.1+y*2.3)+.13*Math.sin(z*4.7+x*2.);q.setXYZ(i,x*r,y*r*.62,z*r*.82)}{const N=sg.attributes.normal,v=new V3();for(let i=0;i<q.count;i++){v.set(q.getX(i),q.getY(i)*2.1,q.getZ(i)*1.4).normalize();N.setXYZ(i,v.x,v.y,v.z)}}}
+const nP=LE?130:300,M=new T.Matrix4(),E=new T.Euler(),q_=new T.Quaternion(),P=new V3(),S=new V3();for(let i=0;i<nP*2&&B_.length<nP;i++){const z=-440+880*hs(i,61),gr=hs(i,7)>.90,u=(hs(i,23)+hs(i,31)-1)*19,x=rioX(z)+u;if(Math.hypot(x,z-20)>446||!livre(x,z))continue;const s=gr?1.5+1.9*hs(i,5):.35+.95*hs(i,5)**2;B_.push([x,s*.14,z,s,hs(i,11)*6.3,(hs(i,13)-.5)*.5])}
+const im=new T.InstancedMesh(sg,mt('vec4 b=texture2D(nT,w.xz*.11+oc),c=texture2D(nT,vec2(w.y*.3+oc,b.r*.2));vec3 k=mix(mix(vec3(.24,.13,.08),vec3(.50,.35,.24),oc),vec3(.31,.29,.28),step(.78,oc))*(.65+.7*b.b);k=mix(k,k*.45,smoothstep(.35,.0,w.y));n=normalize(n+(vec3(b.r,b.b,b.g)-.46)*.45);vec3 x=k*luz(n,V,sun,smoothstep(-.3,1.,w.y+.25)*.7+.3);',1),B_.length);B_.forEach(([x,y,z,s,a,b],i)=>im.setMatrixAt(i,M.compose(P.set(x,y,z),q_.setFromEuler(E.set(b,a,b*.7)),S.setScalar(s))));im.frustumCulled=false;G.add(im);
+if(falhas.length)console.warn('chão da rocha: trechos não encontrados',falhas);return{G,pedras:B_.length}})();
 /* ---------- LIMPEZA DO VALE ----------
    As plantas antigas sorteiam o lugar antes de a geografia existir. Aqui, as que caíram dentro de pedra, duna, gelo ou ruína somem.
    Só aparência: nenhum sorteio é gasto e as listas de colisão ficam como estavam. */
@@ -2181,7 +2230,7 @@ D.pisou=(x,z,l)=>{if(mode!='play')return;const y=D.po?pisoT(D.po.p,x,z):0,ag=D.p
 const CAMPO={id:'campo',nome:'no campo',y:0,r:14,campo:1},CP={alto:21,vmax:60,segurar:.5,raio:392,corre:15,agua:1.5};
 /* altura do piso: vau do rio, ponte do castelo, campo plano */
 const pisoT=(p,x,z)=>p.campo?(Math.abs(x)<7&&z>CZ-37&&z<CZ-5?1.25:-CP.agua*ss(19.5,13,Math.abs(x-rioX(z)))):TERRA.piso[p.id];
-const noRio=(x,z)=>VEU&&Math.hypot(x*.9,z-368)>100||Math.abs(x-rioX(z))<17.5;
+const noRio=(x,z)=>VEU&&Math.hypot(x*.9,z-368)>100||(GEO=='rocha'?Math.abs(x-rioX(z)-8*Math.sin(z*.043)-3.2*Math.sin(z*.117))<4.2:Math.abs(x-rioX(z))<17.5);/* na Rocha só o filete tem água: o resto do leito levanta poeira */
 const dentroC=(x,z)=>Math.abs(x)<68&&z>CZ-6&&z<CZ+82;
 /* obstáculos redondos à volta de um ponto: máquinas, guardiões, titã, piras e troncos */
 const REDOR=[],emRedor=(x,z,L)=>{REDOR.length=0;const p=(a,b,r)=>{if(Math.abs(a-x)<L+r&&Math.abs(b-z)<L+r)REDOR.push(a,b,r)};for(const e of E)p(e.x,e.z,e.r*.78);for(const g of GU){if(g.b)for(const j of g.b)p(j.m.position.x,j.m.position.z,j.s*.36);else p(g.x,g.z,g.k=='tartaruga'?g.s*.42:Math.max(7,g.s*.27))}if(NT){const n=window.__n;if(n&&n.TI.st!='off'&&n.TI.st!='morto')p(n.TI.x,n.TI.z,20);if(n)for(const b of n.PI_)p(b.x,b.z,b.r*.7)}for(const t of TRONCO)p(t[0],t[1],t[2]);return REDOR};
