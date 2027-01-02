@@ -305,3 +305,8 @@ update public.jogos set descricao = replace(descricao, 'Cada vitória abre a pr�
 update public.jogos set descricao = replace(descricao, 'contra um exército que muda de plano conforme você age.', 'contra um exército que muda de plano conforme você age e traz máquinas de cerco movidas por cristais.') where id = 'dragao-sobre-a-guerra' and descricao not like '%máquinas de cerco movidas por cristais%';
 update public.jogos set descricao = replace(descricao, 'traz máquinas de cerco movidas por cristais.', 'traz máquinas de cerco que quebram peça por peça e lutam de um jeito diferente em cada região.') where id = 'dragao-sobre-a-guerra';
 update public.jogos set descricao = replace(descricao, 'lutam de um jeito diferente em cada região.', 'lutam de um jeito diferente em cada região. Nas fortalezas, encare cúpulas de escudo, arpões de corrente, oficinas que consertam o cerco e sentinelas de ferro.') where id = 'dragao-sobre-a-guerra' and descricao not like '%sentinelas de ferro%';
+
+-- 2027-01-02: Rebrota guarda o progresso aqui. Fica fora da lista de jogos até ser lançado (publicado = false).
+insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, ordem, publicado) values
+ ('rebrota', 'Rebrota', 'Explore uma floresta que cresce de cabeça para baixo e decida o que queimar para que ela rebrote.', 'tempo', 180, 359999, 4, false)
+on conflict (id) do nothing;
