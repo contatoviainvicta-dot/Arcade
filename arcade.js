@@ -3,6 +3,7 @@
 (() => {
   const URL_ = 'https://wnbxlacocanjhzdwidsh.supabase.co';
   const CHAVE = 'sb_publishable_Nlyb3Ch1-_ZfDhDzdZfwAA_wGRLFA45';
+  const EN = document.documentElement.lang === 'en', L = (pt, en) => EN ? en : pt;
   const ler = (k, d) => { try { return JSON.parse(localStorage[k] || 'null') ?? d; } catch { return d; } };
   const gravar = (k, v) => { try { v == null ? localStorage.removeItem(k) : (localStorage[k] = JSON.stringify(v)); } catch {} };
   const pedir = async (caminho, dados) => {
@@ -12,9 +13,9 @@
     try {
       r = await fetch(URL_ + '/rest/v1/' + caminho, { method: corpo ? 'POST' : 'GET', signal: c.signal, keepalive: !!corpo && corpo.length < 60000,
         headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: corpo });
-    } catch { const e = new Error('Sem conexão com o servidor agora.'); e.rede = true; throw e; } finally { clearTimeout(t); }
+    } catch { const e = new Error(L('Sem conexão com o servidor agora.', 'No connection to the server right now.')); e.rede = true; throw e; } finally { clearTimeout(t); }
     const x = await r.text(); let d = null; try { d = x ? JSON.parse(x) : null; } catch {}
-    if (!r.ok) { const e = new Error(d && d.code === 'P0001' ? d.message : 'O servidor não respondeu como esperado.'); e.rede = !(d && d.code === 'P0001'); throw e; }
+    if (!r.ok) { const e = new Error(d && d.code === 'P0001' ? d.message : L('O servidor não respondeu como esperado.', 'The server did not answer as expected.')); e.rede = !(d && d.code === 'P0001'); throw e; }
     return d;
   };
   const rpc = (nome, args = {}) => pedir('rpc/' + nome, args);
@@ -44,9 +45,9 @@
     contar(jogo, evento, { onda = 0, volta = false, toque = false, segundos = 0 } = {}) { if (A.conta()) rpc('contar', { p_jogo: jogo, p_evento: evento, p_onda: onda, p_volta: volta, p_toque: toque, p_segundos: segundos }).catch(() => {}); },
     async enviarPendentes() { const j = jogador(), p = ler('arcade-pendentes', {}); if (!j) return; for (const k of Object.keys(p)) { try { await rpc('enviar_placar', { p_codigo: j.codigo, p_jogo: k, p_valor: p[k].valor }); delete p[k]; } catch (e) { if (!e.rede && !/segundos/.test(e.message)) delete p[k]; } } gravar('arcade-pendentes', p); },
     async placar(jogo, valor, tipo) {
-      const j = jogador(); if (!j) { pendurar(jogo, valor, tipo); return aviso('Resultado guardado neste aparelho.', ['Criar apelido e entrar no ranking', '../../#jogador']); }
-      try { const r = await rpc('enviar_placar', { p_codigo: j.codigo, p_jogo: jogo, p_valor: valor }); aviso(r.recorde ? `Novo recorde, ${j.apelido}! ${r.posicao}º lugar no ranking.` : `Seu recorde continua valendo: ${r.posicao}º lugar.`); }
-      catch (e) { if (e.rede || /segundos/.test(e.message)) { pendurar(jogo, valor, tipo); aviso('Sem ranking agora. Seu resultado ficou guardado.'); } else aviso(e.message); }
+      const j = jogador(); if (!j) { pendurar(jogo, valor, tipo); return aviso(L('Resultado guardado neste aparelho.', 'Score saved on this device.'), [L('Criar apelido e entrar no ranking', 'Pick a nickname and join the ranking'), '../../#jogador']); }
+      try { const r = await rpc('enviar_placar', { p_codigo: j.codigo, p_jogo: jogo, p_valor: valor }); aviso(r.recorde ? L(`Novo recorde, ${j.apelido}! ${r.posicao}º lugar no ranking.`, `New record, ${j.apelido}! You are #${r.posicao} in the ranking.`) : L(`Seu recorde continua valendo: ${r.posicao}º lugar.`, `Your best still stands: #${r.posicao}.`)); }
+      catch (e) { if (e.rede || /segundos/.test(e.message)) { pendurar(jogo, valor, tipo); aviso(L('Sem ranking agora. Seu resultado ficou guardado.', 'The ranking is down. Your score was saved.')); } else aviso(L(e.message, 'The ranking did not accept this score.')); }
     },
     salvar(jogo, dados) { const j = jogador(); if (!j) return; clearTimeout(A._t); const c = dados ? JSON.parse(JSON.stringify(dados)) : null; A._t = setTimeout(() => rpc('salvar_progresso', { p_codigo: j.codigo, p_jogo: jogo, p_dados: c }).catch(() => {}), dados ? 600 : 0); },
     progresso: jogo => { const j = jogador(); return j ? rpc('ler_progresso', { p_codigo: j.codigo, p_jogo: jogo }).catch(() => null) : Promise.resolve(null); }
