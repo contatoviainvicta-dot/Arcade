@@ -310,3 +310,69 @@ update public.jogos set descricao = replace(descricao, 'lutam de um jeito difere
 insert into public.jogos (id, titulo, descricao, placar, valor_min, valor_max, ordem, publicado) values
  ('rebrota', 'Rebrota', 'Explore uma floresta que cresce de cabeça para baixo e decida o que queimar para que ela rebrote.', 'tempo', 180, 359999, 4, false)
 on conflict (id) do nothing;
+
+-- 2027-01-02: onde as partidas terminam. Só somas por dia: nenhuma linha por pessoa, sem apelido, código, endereço ou aparelho.
+-- Fica no esquema interno, que a API pública não lê. Consulte pelo editor SQL: select * from interno.entrada; e select * from interno.funil;
+create table interno.contagens (
+  jogo text not null references public.jogos(id) on delete cascade,
+  dia date not null,
+  evento text not null check (evento in ('abriu','sem_3d','nao_abriu','chegou','venceu','dragao_caiu','fortaleza_caiu','recomecou','licoes_feitas','licoes_puladas')),
+  onda smallint not null default 0 check (onda between 0 and 4),
+  volta boolean not null default false,
+  toque boolean not null default false,
+  n bigint not null default 0,
+  segundos bigint not null default 0,
+  primary key (jogo, dia, evento, onda, volta, toque)
+);
+alter table interno.contagens enable row level security;
+revoke all on interno.contagens from public, anon, authenticated;
+
+create function public.contar(p_jogo text, p_evento text, p_onda integer default 0, p_volta boolean default false, p_toque boolean default false, p_segundos integer default 0) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if p_evento is null or p_evento not in ('abriu','sem_3d','nao_abriu','chegou','venceu','dragao_caiu','fortaleza_caiu','recomecou','licoes_feitas','licoes_puladas')
+     or coalesce(p_onda, 0) not between 0 and 4
+     or not exists (select 1 from public.jogos j where j.id = p_jogo and j.publicado) then return; end if;
+  insert into interno.contagens as c (jogo, dia, evento, onda, volta, toque, n, segundos)
+  values (p_jogo, (now() at time zone 'America/Sao_Paulo')::date, p_evento, coalesce(p_onda, 0), coalesce(p_volta, false), coalesce(p_toque, false), 1, least(greatest(coalesce(p_segundos, 0), 0), 7200))
+  on conflict (jogo, dia, evento, onda, volta, toque) do update set n = c.n + 1, segundos = c.segundos + excluded.segundos;
+end $$;
+revoke all on function public.contar(text,text,integer,boolean,boolean,integer) from public;
+grant execute on function public.contar(text,text,integer,boolean,boolean,integer) to anon, authenticated;
+
+-- uma linha por fase e onda: quantas partidas chegaram e como acabaram.
+-- "sairam" é quem chegou à onda e não venceu, não perdeu, não recomeçou nem passou dela (inclui quem ainda está jogando).
+create view interno.funil with (security_invoker = true) as
+with s as (
+  select jogo, toque, evento, onda, volta, sum(n) n, sum(segundos) seg from interno.contagens group by 1, 2, 3, 4, 5
+), o as (
+  select jogo, toque, onda,
+    sum(n) filter (where evento = 'chegou') chegaram,
+    sum(n) filter (where evento = 'chegou' and volta) voltaram,
+    sum(n) filter (where evento = 'dragao_caiu') dragao_caiu,
+    sum(n) filter (where evento = 'fortaleza_caiu') fortaleza_caiu,
+    sum(n) filter (where evento = 'recomecou') recomecaram,
+    sum(n) filter (where evento = 'venceu') venceram,
+    round(sum(seg) filter (where evento in ('dragao_caiu','fortaleza_caiu','recomecou','venceu')) / nullif(sum(n) filter (where evento in ('dragao_caiu','fortaleza_caiu','recomecou','venceu')), 0) / 60.0, 1) minutos
+  from s where onda > 0 group by 1, 2, 3
+)
+select o.jogo, case when o.toque then 'toque' else 'teclado' end aparelho, o.onda,
+  coalesce(chegaram, 0) chegaram, coalesce(voltaram, 0) voltaram_ao_chefe, coalesce(dragao_caiu, 0) dragao_caiu, coalesce(fortaleza_caiu, 0) fortaleza_caiu,
+  coalesce(recomecaram, 0) recomecaram, coalesce(venceram, 0) venceram,
+  greatest(0, coalesce(chegaram, 0) - coalesce(dragao_caiu, 0) - coalesce(fortaleza_caiu, 0) - coalesce(recomecaram, 0) - coalesce(venceram, 0)
+    - coalesce((select sum(n) from s where s.jogo = o.jogo and s.toque = o.toque and s.evento = 'chegou' and s.onda = o.onda + 1 and not s.volta), 0)) sairam,
+  minutos
+from o order by o.jogo, 2, o.onda;
+revoke all on interno.funil from public, anon, authenticated;
+
+-- antes da primeira onda: quantas vezes o jogo abriu, quantas partidas começaram, falhas ao abrir e lições.
+create view interno.entrada with (security_invoker = true) as
+select jogo, case when toque then 'toque' else 'teclado' end aparelho,
+  coalesce(sum(n) filter (where evento = 'abriu'), 0) abriram,
+  coalesce(sum(n) filter (where evento = 'chegou' and onda = 1), 0) comecaram,
+  coalesce(sum(n) filter (where evento = 'sem_3d'), 0) sem_3d,
+  coalesce(sum(n) filter (where evento = 'nao_abriu'), 0) nao_abriu,
+  coalesce(sum(n) filter (where evento = 'licoes_feitas'), 0) licoes_feitas,
+  coalesce(sum(n) filter (where evento = 'licoes_puladas'), 0) licoes_puladas
+from interno.contagens group by jogo, toque order by 1, 2;
+revoke all on interno.entrada from public, anon, authenticated;

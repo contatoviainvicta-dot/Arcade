@@ -37,7 +37,11 @@
     async entrar(codigo) { const j = await rpc('entrar', { p_codigo: codigo }); if (!j) throw new Error('Código não encontrado. Confira e tente de novo.'); const v = { apelido: j.apelido, codigo: codigo.trim().toUpperCase() }; gravar('arcade-jogador', v); await A.enviarPendentes(); return v; },
     sair() { gravar('arcade-jogador', null); },
     async apagar() { const j = jogador(); if (j) await rpc('apagar_jogador', { p_codigo: j.codigo }); A.sair(); },
-    partida: jogo => rpc('registrar_partida', { p_jogo: jogo }).catch(() => {}),
+    // contagens: somas por dia, sem apelido nem código. Quem marca "não contar" no Arcade fica fora das duas.
+    conta: () => !ler('arcade-nao-contar', 0),
+    contaAqui(sim) { gravar('arcade-nao-contar', sim ? null : 1); },
+    partida: jogo => A.conta() ? rpc('registrar_partida', { p_jogo: jogo }).catch(() => {}) : Promise.resolve(),
+    contar(jogo, evento, { onda = 0, volta = false, toque = false, segundos = 0 } = {}) { if (A.conta()) rpc('contar', { p_jogo: jogo, p_evento: evento, p_onda: onda, p_volta: volta, p_toque: toque, p_segundos: segundos }).catch(() => {}); },
     async enviarPendentes() { const j = jogador(), p = ler('arcade-pendentes', {}); if (!j) return; for (const k of Object.keys(p)) { try { await rpc('enviar_placar', { p_codigo: j.codigo, p_jogo: k, p_valor: p[k].valor }); delete p[k]; } catch (e) { if (!e.rede && !/segundos/.test(e.message)) delete p[k]; } } gravar('arcade-pendentes', p); },
     async placar(jogo, valor, tipo) {
       const j = jogador(); if (!j) { pendurar(jogo, valor, tipo); return aviso('Resultado guardado neste aparelho.', ['Criar apelido e entrar no ranking', '../../#jogador']); }
